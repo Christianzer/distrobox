@@ -86,8 +86,8 @@
                             <td>{{ $client->lieu }}</td>
                             <td>{{ $client->contact }}</td>
                             <td>
-                                <a href="{{ route('clients.edit', $client->id_entrepot )}}" class="btn btn-sm btn-outline-info">Modifier</a>
-                                <form action="{{ route('clients.destroy', $client->id_entrepot) }}" method="post" class="d-inline">
+                                <a href="{{ route('entrepots.edit', $client->id_entrepot )}}" class="btn btn-sm btn-outline-info">Modifier</a>
+                                <form action="{{ route('entrepots.destroy', $client->id_entrepot) }}" method="post" class="d-inline">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>

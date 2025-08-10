@@ -19,7 +19,10 @@ class EntrepotController extends Controller
     public function edit($id)
     {
         // Récupérer les informations d'un client pour modification
-        $editClient = DB::table('entrepot')->find($id);
+        $editClient = DB::table('entrepot')
+            ->where('id_entrepot','=',$id)
+            ->first();
+        ;
 
         if (!$editClient) {
             return back()->with('error', 'Entrepot introuvable.');
