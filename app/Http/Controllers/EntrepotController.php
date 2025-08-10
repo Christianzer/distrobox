@@ -22,7 +22,6 @@ class EntrepotController extends Controller
         $editClient = DB::table('entrepot')
             ->where('id_entrepot','=',$id)
             ->first();
-        ;
 
         if (!$editClient) {
             return back()->with('error', 'Entrepot introuvable.');
