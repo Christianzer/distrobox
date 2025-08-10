@@ -81,6 +81,7 @@
                     </thead>
                     <tbody>
                     @foreach($entrepots as $client)
+
                         <tr>
                             <td>{{ $client->nom }}</td>
                             <td>{{ $client->lieu }}</td>
