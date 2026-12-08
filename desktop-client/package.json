@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "description": "Distribox - application de gestion commerciale (client de bureau)",
   "author": "Aka Christian",
+  "homepage": "https://distribox.82-165-169-151.sslip.io",
   "license": "UNLICENSED",
   "private": true,
   "main": "main.js",
