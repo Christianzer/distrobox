@@ -119,7 +119,8 @@ class CaissesController extends Controller
         $logo = 'data:image/png;base64,' . base64_encode(file_get_contents(public_path('front/logoEmaster.png')));
 
         $pdf = Pdf::loadView('impression.recu_caisse', compact('paiement', 'numero', 'logo'))
-            ->setPaper('a5', 'landscape');
+            ->setPaper('a5', 'landscape')
+            ->setOption('isFontSubsettingEnabled', true); // n'embarque que les caractères utilisés (reçu léger)
 
         return $pdf->stream('recu_' . $numero . '.pdf');
     }
