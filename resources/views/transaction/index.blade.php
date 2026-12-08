@@ -1,10 +1,21 @@
 @extends('layout')
 @section('content')
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item text-primary font-weight-bold text-uppercase active" aria-current="page">Gestion des transactions</li>
-        </ol>
-    </nav>
+    <div class="dx-page-head">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item active" aria-current="page">Gestion des transactions</li>
+                </ol>
+            </nav>
+            <div class="dx-page-sub">Soldes du jour, saisie et suivi des opérations UV et cash.</div>
+        </div>
+
+        <div class="dx-filter">
+            <label for="date_filter"><i class="far fa-calendar-alt mr-1"></i> Date</label>
+            <input type="date" class="form-control" id="date_filter" style="width:auto">
+            <button id="filter_btn" class="btn btn-primary"><i class="fas fa-sync-alt"></i> Actualiser</button>
+        </div>
+    </div>
 
     @if (session()->has('message'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -24,264 +35,158 @@
         </div>
     @endif
 
-
-
     <style>
-
-        .cash-bold {
-            font-size: 25px;
-            font-weight: bold;
-        }
-
-        .card-body .text-lg { font-size: 14px; } /* Texte plus petit */
-        .card-body .h5 { font-size: 14px; } /* Taille ajustée pour une meilleure lisibilité */
-        .negative-amount {
-            background-color: #f8d7da; /* Rouge clair */
-        }
-
-        .positive-amount {
-            background-color: #d4edda; /* Vert clair */
-        }
-
-        .bg-orange {
-            background-color: #ff9800 !important; /* Orange */
-        }
-
-        .bg-blue {
-            background-color: #0077ff !important; /* Wave */
-        }
-
-        .bg-purple {
-            background-color: #6f42c1 !important; /* Djamo */
-        }
-
-        .bg-green {
-            background-color: #28a745 !important; /* Push */
-        }
-
-
-
+        .cash-bold { font-size: 25px; font-weight: bold; }
+        .card-body .text-lg { font-size: 14px; }
+        .card-body .h5 { font-size: 14px; }
+        .negative-amount { background-color: #f8d7da; }
+        .positive-amount { background-color: #d4edda; }
+        .bg-orange { background-color: #ff9800 !important; }
+        .bg-blue { background-color: #0077ff !important; }
+        .bg-purple { background-color: #6f42c1 !important; }
+        .bg-green { background-color: #28a745 !important; }
     </style>
 
+    @if(in_array(auth()->user()->groupe, ['SC', 'SUW', 'SUO', 'SU']))
+        <div class="dx-kpis mb-4">
+            @if(auth()->user()->groupe == 'SC')
+                <div class="dx-kpi dx-kpi-warn"><span>Cash en cours</span><strong id="cash_encours_autres"></strong></div>
+            @endif
+            @if(auth()->user()->groupe == 'SUW')
+                <div class="dx-kpi dx-kpi-warn"><span>UV Wave en cours</span><strong id="uv_wave_encours_autres"></strong></div>
+            @endif
+            @if(auth()->user()->groupe == 'SUO' || auth()->user()->groupe == 'SU')
+                <div class="dx-kpi dx-kpi-warn"><span>UV Orange en cours</span><strong id="uv_orange_encours_autres"></strong></div>
+                <div class="dx-kpi dx-kpi-warn"><span>UV Djamo en cours</span><strong id="uv_djamo_encours_autres"></strong></div>
+                <div class="dx-kpi dx-kpi-warn"><span>UV Push en cours</span><strong id="uv_push_encours_autres"></strong></div>
+                <div class="dx-kpi dx-kpi-warn"><span>UV Trésor en cours</span><strong id="uv_tresor_encours_autres"></strong></div>
+            @endif
+        </div>
+    @endif
 
-    <div class="row">
-        <!-- Earnings (Monthly) Card Example -->
-
-        <div class="col-xl-6 col-md-8 mb-4">
-            <div class="row">
-                <div class="col-md-4">
-                    <label for="date_filter" class="form-label text-uppercase font-weight-bold text-danger">Sélectionnez une date :</label>
-                    <input type="date" class="form-control" id="date_filter">
-                </div>
-                <div class="col-md-3 d-flex align-items-end mt-2">
-                    <button id="filter_btn" class="btn btn-primary w-80"> <i class="fas fa-sync-alt"></i> Actualiser</button>
-                </div>
+    <div class="card mb-4">
+        <div class="card-header bg-primary d-flex justify-content-between align-items-center">
+            <span class="m-0 font-weight-bold text-white">Soldes du jour</span>
+            <a href="{{route(('transactions.point'))}}" class="btn btn-sm btn-outline-primary" target="_blank" id="imprimerButton">
+                <i class="fas fa-print"></i> Imprimer le point du jour
+            </a>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table dx-solde mb-0">
+                    <thead>
+                    <tr>
+                        <th>Compte</th>
+                        <th class="text-right">Départ</th>
+                        <th class="text-right">En cours</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr><td>Cash</td><td class="text-right" id="cash_depart">0</td><td class="text-right" id="cash_encours">0</td></tr>
+                    <tr><td>UV Djamo</td><td class="text-right" id="uv_djamo_depart">0</td><td class="text-right" id="uv_djamo_encours">0</td></tr>
+                    <tr><td>UV Orange</td><td class="text-right" id="uv_orange_depart">0</td><td class="text-right" id="uv_orange_encours">0</td></tr>
+                    <tr><td>UV Push</td><td class="text-right" id="uv_push_depart">0</td><td class="text-right" id="uv_push_encours">0</td></tr>
+                    <tr><td>UV Trésor</td><td class="text-right" id="uv_trmo_depart">0</td><td class="text-right" id="uv_trmo_encours">0</td></tr>
+                    <tr><td>UV Wave</td><td class="text-right" id="uv_wave_depart">0</td><td class="text-right" id="uv_wave_encours">0</td></tr>
+                    <tr><td>Dette</td><td class="text-right" id="dette_depart">0</td><td class="text-right" id="dette_encours">0</td></tr>
+                    <tr><td>Avoir</td><td class="text-right" id="avoir_depart">0</td><td class="text-right" id="avoir_encours">0</td></tr>
+                    </tbody>
+                    <tfoot>
+                    <tr><th>Total</th><th class="text-right" id="total_depart"></th><th class="text-right" id="total_encours"></th></tr>
+                    </tfoot>
+                </table>
             </div>
         </div>
-
-        <div class="col-xl-6 col-md-8 mb-4" align="right">
-            <div class="text-danger text-uppercase font-weight-bold" style="font-size:1.5rem">
-                @if(auth()->user()->groupe == 'SC')
-                    ⚠️ CASH ENCOURS : <span id="cash_encours_autres"></span> !
-                @endif
-                @if(auth()->user()->groupe == 'SUW')
-                    ⚠️ UV WAVE ENCOURS : <span id="uv_wave_encours_autres"></span> !
-                @endif
-                @if(auth()->user()->groupe == 'SUO' || auth()->user()->groupe == 'SU')
-                    ⚠️ UV ORANGE ENCOURS : <span id="uv_orange_encours_autres"></span> ! <br>
-                    ⚠️ UV DJAMO ENCOURS : <span id="uv_djamo_encours_autres"></span> ! <br>
-                    ⚠️ UV PUSH ENCOURS : <span id="uv_push_encours_autres"></span> ! <br>
-                    ⚠️ UV TRESOR ENCOURS : <span id="uv_tresor_encours_autres"></span> !
-                @endif
-
-
-            </div>
-        </div>
-
-
-        <div class="col-xl-12 col-md-4 mb-4">
-            <!-- Button Section -->
-
-            <table class="font-weight-bold" width="100%" style="font-size: 15px">
-                <tr class="bg-danger text-white font-weight-bold text-center">
-                    <td colspan="5">SOLDE</td>
-                </tr>
-                <tr class="text-white font-weight-bold text-center">
-                    <td width="48%" class="bg-primary" colspan="2">DEPART</td>
-                    <td width="4%"></td>
-                    <td width="48%" class="bg-success" colspan="2">EN COURS</td>
-                </tr>
-                <tr>
-                    <td width="15%">CASH</td>
-                    <td width="33%" class="text-right" id="cash_depart">0</td>
-                    <td width="4%"> </td>
-                    <td width="15%">CASH</td>
-                    <td width="33%" class="text-right" id="cash_encours">0</td>
-                </tr>
-                <tr>
-                    <td width="15%">UV DJAMO</td>
-                    <td width="33%" class="text-right" id="uv_djamo_depart">0</td>
-                    <td width="4%"> </td>
-                    <td width="15%">UV DJAMO</td>
-                    <td width="33%" class="text-right" id="uv_djamo_encours">0</td>
-                </tr>
-                <tr>
-                    <td width="15%">UV ORANGE</td>
-                    <td width="33%" class="text-right" id="uv_orange_depart">0</td>
-                    <td width="4%"> </td>
-                    <td width="15%">UV ORANGE</td>
-                    <td width="33%" class="text-right" id="uv_orange_encours">0</td>
-                </tr>
-                <tr>
-                    <td width="15%">UV PUSH</td>
-                    <td width="33%" class="text-right" id="uv_push_depart">0</td>
-                    <td width="4%"> </td>
-                    <td width="15%">UV PUSH</td>
-                    <td width="33%" class="text-right" id="uv_push_encours">0</td>
-                </tr>
-                <tr>
-                    <td width="15%">UV TRESOR </td>
-                    <td width="33%" class="text-right" id="uv_trmo_depart">0</td>
-                    <td width="4%"> </td>
-                    <td width="15%">UV TRESOR </td>
-                    <td width="33%" class="text-right" id="uv_trmo_encours">0</td>
-                </tr>
-                <tr>
-                    <td width="15%">UV WAVE</td>
-                    <td width="33%" class="text-right" id="uv_wave_depart">0</td>
-                    <td width="4%"> </td>
-                    <td width="15%">UV WAVE</td>
-                    <td width="33%" class="text-right" id="uv_wave_encours">0</td>
-                </tr>
-                <tr>
-                    <td width="15%">DETTE</td>
-                    <td width="33%" class="text-right" id="dette_depart">0</td>
-                    <td width="4%"> </td>
-                    <td width="15%">DETTE</td>
-                    <td width="33%" class="text-right" id="dette_encours">0</td>
-                </tr>
-                <tr>
-                    <td width="15%">AVOIR</td>
-                    <td width="33%" class="text-right" id="avoir_depart">0</td>
-                    <td width="4%"> </td>
-                    <td width="15%">AVOIR</td>
-                    <td width="33%" class="text-right" id="avoir_encours">0</td>
-                </tr>
-                <tr class="bg-secondary text-white font-weight-bold text-center">
-                    <td>Total</td>
-                    <td class="text-right" id="total_depart"></td>
-                    <td></td>
-                    <td></td>
-                    <td class="text-right" id="total_encours"></td>
-                    <td> </td>
-                </tr>
-
-            </table>
-
-            <div class="mt-3" align="right">
-                <a href="{{route(('transactions.point'))}}" class="btn btn-warning" target="_blank" id="imprimerButton">Imprimer Point du Jour</a>
-            </div>
-
-        </div>
-
-
-
-
-
-
     </div>
 
+    <div id="alerte-solde" class="alert alert-warning" style="display: none;">
+        Attention : veuillez recharger <strong id="elements-a-recharger"></strong>.
+    </div>
 
-
-
-    <div class="table-responsive">
-        <div class="d-flex justify-content-start gap-2 mb-2 mr-2">
-            @if(auth()->user()->groupe == 'SA'
-|| auth()->user()->groupe == 'A'
-|| auth()->user()->groupe == 'SC'
-|| auth()->user()->groupe == 'SUW' || auth()->user()->groupe == 'SUO' || auth()->user()->groupe == 'SU')
-                @if(!in_array($typesUsers, ['SC']))
-                    <button class="btn btn-outline-primary w-auto mr-3" data-toggle="modal" data-target="#manageTransactionModalUV">
-                        <i class="fas fa-university"></i> UV
-                    </button>
+    <div class="card mb-4">
+        <div class="card-header bg-primary d-flex justify-content-between align-items-center flex-wrap" style="gap:.5rem">
+            <span class="m-0 font-weight-bold text-white">Transactions</span>
+            <div class="d-flex" style="gap:.5rem">
+                @if(auth()->user()->groupe == 'SA'
+    || auth()->user()->groupe == 'A'
+    || auth()->user()->groupe == 'SC'
+    || auth()->user()->groupe == 'SUW' || auth()->user()->groupe == 'SUO' || auth()->user()->groupe == 'SU')
+                    @if(!in_array($typesUsers, ['SC']))
+                        <button class="btn btn-primary" data-toggle="modal" data-target="#manageTransactionModalUV">
+                            <i class="fas fa-plus"></i> Transaction UV
+                        </button>
+                    @endif
+                    @if(!in_array($typesUsers, ['SUW','SUO','SU']))
+                        <button class="btn btn-success" data-toggle="modal" data-target="#manageTransactionModalCash">
+                            <i class="fas fa-plus"></i> Transaction cash
+                        </button>
+                    @endif
                 @endif
-                @if(!in_array($typesUsers, ['SUW','SUO','SU']))
-                    <button class="btn btn-outline-success w-auto mr-3" data-toggle="modal" data-target="#manageTransactionModalCash">
-                        <i class="fas fa-money-bill-wave"></i> CASH
-                    </button>
-                @endif
-            @endif
-
-            <div class="col-md-3">
-                <label for="filter_type">Type de Transaction</label>
-                <select id="filter_type" class="form-control">
-                    <option value="">Tous</option>
-                    <option value="AU">Achat UV</option>
-                    <option value="RU">Retour UV</option>
-                    <option value="EC">Encaissement Achat UV</option>
-                    <option value="DC">Decaissement Retour UV</option>
-                    <option value="DP">Depot</option>
-                    <option value="RE">Retrait</option>
-                </select>
             </div>
-            <div class="col-md-3">
-                <label for="filter_operateur">Opérateur</label>
-                <select id="filter_operateur" class="form-control">
-                    <option value="">Tous</option>
-                    <option value="orange">Orange Money</option>
-                    <option value="wave">Wave</option>
-                    <option value="djamo">Djamo</option>
-                    <option value="push">Push</option>
-                    <option value="trmo">Tresor Money</option>
-                </select>
-            </div>
-            <div class="col-md-3">
-                <label for="filter_agent">Agent</label>
-                <select id="filter_agent" class="form-control text-uppercase">
-                    <option value="">Tous</option>
-                    <option value="-1">BUREAU</option>
-                    @foreach($agents as $agent)
-                        <option value="{{ $agent->id }}">
-                            {{ $agent->personnel }}
-                        </option>
-                    @endforeach
-                </select>
+        </div>
+        <div class="card-body">
+            <div class="form-row dx-toolbar">
+                <div class="form-group col-md-4 col-lg-3">
+                    <label for="filter_type">Type de transaction</label>
+                    <select id="filter_type" class="form-control">
+                        <option value="">Tous</option>
+                        <option value="AU">Achat UV</option>
+                        <option value="RU">Retour UV</option>
+                        <option value="EC">Encaissement Achat UV</option>
+                        <option value="DC">Decaissement Retour UV</option>
+                        <option value="DP">Depot</option>
+                        <option value="RE">Retrait</option>
+                    </select>
+                </div>
+                <div class="form-group col-md-4 col-lg-3">
+                    <label for="filter_operateur">Opérateur</label>
+                    <select id="filter_operateur" class="form-control">
+                        <option value="">Tous</option>
+                        <option value="orange">Orange Money</option>
+                        <option value="wave">Wave</option>
+                        <option value="djamo">Djamo</option>
+                        <option value="push">Push</option>
+                        <option value="trmo">Tresor Money</option>
+                    </select>
+                </div>
+                <div class="form-group col-md-4 col-lg-3">
+                    <label for="filter_agent">Agent</label>
+                    <select id="filter_agent" class="form-control">
+                        <option value="">Tous</option>
+                        <option value="-1">BUREAU</option>
+                        @foreach($agents as $agent)
+                            <option value="{{ $agent->id }}">
+                                {{ $agent->personnel }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
 
+            <div class="table-responsive">
+                <table class="table" id="transactions_table" style="width:100%">
+                    <thead class="bg-primary">
+                    <tr class="text-white">
+                        <th>Heure</th>
+                        <th>Client</th>
+                        <th>Transaction</th>
+                        <th class="text-center">Montant</th>
+                        <th class="text-center">Operateur</th>
+                        <th>Affiliation</th>
+                        <th>Agent</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tfoot>
+                    <tr>
+                        <th colspan="3" class="text-right">Total</th>
+                        <th id="total_amount" class="text-center font-weight-bold"></th>
+                        <th colspan="4"></th>
+                    </tr>
+                    </tfoot>
+                </table>
+            </div>
         </div>
-
-
-        <div class="row mb-3">
-
-        </div>
-
-        <div id="alerte-solde" class="text-danger text-uppercase font-weight-bold text-sm" style="display: none;">
-            ⚠️ Attention : Veuillez recharger <span id="elements-a-recharger"></span> !
-        </div>
-
-
-        <table class="table table-bordered" id="transactions_table" style="font-size: 14px">
-            <thead class="bg-primary">
-            <tr class="text-white">
-                <th>Heure</th>
-                <th>Client</th>
-                <th>Transaction</th>
-                <th class="text-center">Montant</th>
-                <th class="text-center">Operateur</th>
-                <th>Affiliation</th>
-                <th>Agent</th>
-                <th>Action</th>
-            </tr>
-            </thead>
-            <tfoot>
-            <tr>
-                <th colspan="7" class="text-right text-uppercase">Total</th>
-                <th id="total_amount" class="font-weight-bold text-danger"></th>
-            </tr>
-            </tfoot>
-        </table>
-
-
     </div>
 
 
@@ -302,7 +207,7 @@
                         Êtes-vous sûr de vouloir supprimer cet élément ?
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Annuler</button>
                         <button type="submit" class="btn btn-danger">Supprimer</button>
                     </div>
                 </div>
@@ -387,7 +292,7 @@
 
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-danger" type="button" data-dismiss="modal">Annuler</button>
+                        <button class="btn btn-outline-secondary" type="button" data-dismiss="modal">Annuler</button>
                         <button type="submit" class="btn btn-primary">Enregistrer</button>
                     </div>
                 </div>
@@ -470,7 +375,7 @@
 
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-danger" type="button" data-dismiss="modal">Annuler</button>
+                        <button class="btn btn-outline-secondary" type="button" data-dismiss="modal">Annuler</button>
                         <button type="submit" class="btn btn-primary">Enregistrer</button>
                     </div>
                 </div>
@@ -555,7 +460,7 @@
 
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-danger" type="button" data-dismiss="modal">Annuler</button>
+                        <button class="btn btn-outline-secondary" type="button" data-dismiss="modal">Annuler</button>
                         <button type="submit" class="btn btn-primary">Enregistrer</button>
                     </div>
                 </div>
@@ -637,7 +542,7 @@
 
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-danger" type="button" data-dismiss="modal">Annuler</button>
+                        <button class="btn btn-outline-secondary" type="button" data-dismiss="modal">Annuler</button>
                         <button type="submit" class="btn btn-primary">Enregistrer</button>
                     </div>
                 </div>

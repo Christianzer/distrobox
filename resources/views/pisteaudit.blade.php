@@ -47,14 +47,10 @@
         <div class="card-body">
             <!-- spinner -->
             <div>
-                <div id="spinner" class="d-none text-center">
-                    <div class="spinner-border text-primary text-center" style="width: 4rem; height: 4rem;"
-                         role="status">
-                    </div>
-                </div>
-                <h2 id="spinner-text"
-                    class="d-none text-uppercase font-weight-light text-center text-primary mt-2">veuillez
-                    patienter s'il vous plaît</h2>
+                <div id="spinner" class="d-none dx-loading-block pb-0">
+            <div class="spinner-border text-primary" style="width: 2.5rem; height: 2.5rem;" role="status"><span class="sr-only">Chargement…</span></div>
+        </div>
+        <h2 id="spinner-text" class="d-none text-center mt-3">Chargement des données…</h2>
             </div>
 
             <!-- position tableau de donnée -->

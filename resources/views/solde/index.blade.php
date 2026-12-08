@@ -1,16 +1,14 @@
 @extends('layout')
 @section('content')
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item text-primary font-weight-bold text-uppercase active" aria-current="page">Gestion des Soldes</li>
-        </ol>
-    </nav>
-
-    <div class="mb-4 text-right">
-        @if(!$transactionsExist && !isset($soldeJour))
-            <button class="btn btn-primary mt-1" data-toggle="modal" data-target="#manageSoldeModal">Ajouter le solde du jour</button>
-        @endif
-
+    <div class="dx-page-head">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item active" aria-current="page">Gestion des soldes</li>
+                </ol>
+            </nav>
+            <div class="dx-page-sub">Solde de départ et solde en cours de chaque journée.</div>
+        </div>
     </div>
 
     @if (session()->has('message'))
@@ -37,15 +35,30 @@
     </style>
 
     @if(!isset($soldeJour))
-        <div class="d-flex justify-content-center align-items-center" style="height: 50vh;">
-            <span class="badge badge-danger text-center">
-                <h2>VEUILLEZ RENSEIGNER LE SOLDE DU JOUR !!!!!!!!!!!!!!!!!!</h2>
-            </span>
+        <div class="dx-empty mb-4">
+            <div class="dx-empty-icon dx-empty-warn"><i class="fas fa-exclamation"></i></div>
+            <h3>Le solde du jour n'est pas encore renseigné</h3>
+            <p>Saisissez le solde de départ pour pouvoir enregistrer les transactions de la journée.</p>
+            @if(!$transactionsExist)
+                <button class="btn btn-primary" data-toggle="modal" data-target="#manageSoldeModal">
+                    <i class="fas fa-plus"></i> Ajouter le solde du jour
+                </button>
+            @endif
         </div>
     @endif
 
+    <div class="card mb-4">
+        <div class="card-header bg-primary d-flex justify-content-between align-items-center flex-wrap" style="gap:.5rem">
+            <span class="m-0 font-weight-bold text-white">Historique des soldes</span>
+            <span class="dx-legend">
+                <span><i class="dx-dot"></i> Départ</span>
+                <span><i class="dx-dot dx-dot-encours"></i> En cours</span>
+                <span><i class="dx-dot dx-dot-closed"></i> Journée clôturée</span>
+            </span>
+        </div>
+        <div class="card-body">
     <div class="table-responsive">
-        <table class="table table-bordered" id="dataTable" style="font-size: 13px">
+        <table class="table table-bordered dx-solde-hist" id="dataTable">
             <thead class="bg-primary">
             <tr class="text-white text-center">
                 <th rowspan="2">Date</th>
@@ -107,33 +120,32 @@
 
                     <td rowspan="2" style="align-content: center">
 
+                        <div class="dx-actions">
                         @if(!TransactionsExists($solde['date_solde']))
-                            <button class="btn btn-warning btn-sm editSolde" data-id="{{ $solde['id_solde'] }}"
+                            <button class="btn btn-outline-primary btn-sm editSolde" data-id="{{ $solde['id_solde'] }}"
                                     data-date="{{ $solde['date_solde'] }}" data-cash="{{ $depart->cash }}"
                                     @foreach($operateurs as $operateur)
                                         data-uv_{{ $operateur['id'] }}="{{ $depart->{'uv_'.$operateur['id']} }}"
                                     @endforeach
                                     data-dette="{{ $depart->dette }}" data-avoir="{{ $depart->avoir }}">
-                                Modifier
+                                <i class="fas fa-pen"></i> Modifier
                             </button>
-                            <br>
-                            <button class="btn btn-danger btn-sm deleteSolde mt-1" data-id="{{$solde['date_solde'] }}">Supprimer</button>
-                            <button style="align-content: center" class="btn btn-primary mt-1 btn-sm CloturerSolde" data-id="{{$solde['date_solde'] }}">Cloturer</button>
+                            <button class="btn btn-primary btn-sm CloturerSolde" data-id="{{$solde['date_solde'] }}"><i class="fas fa-lock"></i> Clôturer</button>
+                            <button class="btn btn-outline-danger btn-sm deleteSolde" data-id="{{$solde['date_solde'] }}"><i class="fas fa-trash-alt"></i> Supprimer</button>
                         @else
                             @if($solde['cloturer'] == 1)
-                                <button class="btn btn-danger btn-sm deleteSolde mt-1" data-id="{{$solde['date_solde'] }}">Supprimer</button>
+                                <button class="btn btn-outline-danger btn-sm deleteSolde" data-id="{{$solde['date_solde'] }}"><i class="fas fa-trash-alt"></i> Supprimer</button>
                             @else
-                                <button style="align-content: center" class="btn btn-primary mt-1 btn-sm CloturerSolde" data-id="{{$solde['date_solde'] }}">Cloturer</button>
+                                <button class="btn btn-primary btn-sm CloturerSolde" data-id="{{$solde['date_solde'] }}"><i class="fas fa-lock"></i> Clôturer</button>
                             @endif
 
                         @endif
+                        </div>
 
                     </td>
                 </tr>
 
-                <tr class="bg-danger text-white font-weight-bold">
-
-
+                <tr class="dx-row-encours">
                     <td>{{formatNumber($encours['cash_encours'] + $depart->cash)}}</td>
                     @foreach($operateurs as $operateur)
                         <td>{{formatNumber( $encours['uv_encours'][$operateur['id']] + $depart->{'uv_'.$operateur['id']} )}}</td>
@@ -148,6 +160,8 @@
             </tbody>
         </table>
     </div>
+        </div>
+    </div>
 
 
 
@@ -160,14 +174,14 @@
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <div class="modal-body text-black font-weight-bold">
-                    Êtes-vous sûr de vouloir clôturer la journée ? Cette action est irréversible.
+                <div class="modal-body">
+                    Êtes-vous sûr de vouloir clôturer la journée ? <strong>Cette action est irréversible.</strong>
                 </div>
                 <form action="{{route('soldes.cloturer')}}" method="post">
                     @csrf
                     <div class="modal-footer">
                         <input type="hidden" name="soldeId" id="soldeIdClo">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Annuler</button>
                         <button type="submit" class="btn btn-success" >
                             <i class="fas fa-check"></i> Confirmer
                         </button>
@@ -202,7 +216,7 @@
                         Êtes-vous sûr de vouloir supprimer cet élément ?
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Annuler</button>
                         <button type="submit" class="btn btn-danger">Supprimer</button>
                     </div>
                 </div>
@@ -258,7 +272,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-danger" type="button" data-dismiss="modal">Annuler</button>
+                        <button class="btn btn-outline-secondary" type="button" data-dismiss="modal">Annuler</button>
                         <button type="submit" class="btn btn-primary">Enregistrer</button>
                     </div>
                 </div>

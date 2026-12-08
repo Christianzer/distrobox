@@ -1,12 +1,19 @@
 @extends('layout')
 @section('content')
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item text-primary font-weight-bold text-uppercase active" aria-current="page">Gestion du Personnel</li>
-        </ol>
-    </nav>
+    @php
+        $dxGroupes = ['SC' => 'Commercial', 'SP' => 'Superviseur', 'SA' => 'Super Admin', 'FO' => 'Fournisseur', 'CL' => 'Client', 'GE' => 'Gérant', 'DM' => 'Client DMG'];
+    @endphp
 
-
+    <div class="dx-page-head">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item active" aria-current="page">Gestion du personnel</li>
+                </ol>
+            </nav>
+            <div class="dx-page-sub">Comptes utilisateurs, rôles et entrepôts affectés.</div>
+        </div>
+    </div>
 
     @if (session()->has('message'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -26,10 +33,9 @@
         </div>
     @endif
 
-
-    <div class="card shadow mb-4">
-        <div class="card-header bg-primary py-3">
-            <span class="m-0 font-weight-bold text-white ">{{ isset($editUser) ? 'Modifier un personnel' : 'Ajouter un nouveau personnel' }}</span>
+    <div class="card mb-4">
+        <div class="card-header bg-primary">
+            <span class="m-0 font-weight-bold text-white">{{ isset($editUser) ? 'Modifier un personnel' : 'Ajouter un nouveau personnel' }}</span>
         </div>
         <div class="card-body">
             <form action="{{ isset($editUser) ? route('users.update', $editUser->id) : route('users.store') }}" method="post" enctype="multipart/form-data">
@@ -37,35 +43,42 @@
                 @if(isset($editUser))
                     @method('PUT')
                 @endif
+
+                <div class="dx-section-title">Identité</div>
                 <div class="form-row">
-                    <div class="form-group col-md-3">
-                        <label>Photo du personnel</label>
-                        <input type="file" class="form-control" name="photo">
-                    </div>
                     <div class="form-group col-md-5">
-                        <label>Nom et Prénoms du personnel</label>
-                        <input type="text" class="form-control" required name="nom" value="{{ isset($editUser) ? $editUser->personnel : '' }}">
+                        <label>Nom et prénoms</label>
+                        <input type="text" class="form-control" required name="nom" placeholder="Ex. Kouassi Jean" value="{{ isset($editUser) ? $editUser->personnel : '' }}">
                     </div>
                     <div class="form-group col-md-4">
-                        <label>Nom d'utilisateur</label>
-                        <input type="text" class="form-control" required name="username" value="{{ isset($editUser) ? $editUser->username : '' }}">
+                        <label>Téléphone</label>
+                        <input type="text" class="form-control" name="telephone" placeholder="07 00 00 00 00" value="{{ isset($editUser) ? $editUser->telephone : '' }}" required>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label>Photo</label>
+                        <input type="file" class="form-control" name="photo" accept="image/*">
+                    </div>
+                    <div class="form-group col-md-5">
+                        <label>Email</label>
+                        <input type="email" class="form-control" name="mail" placeholder="nom@exemple.com" value="{{ isset($editUser) ? $editUser->email : '' }}">
                     </div>
                 </div>
+
+                <div class="dx-section-title">Accès</div>
                 <div class="form-row">
-                    <div class="form-group col-md-3">
-                        <label>Email</label>
-                        <input type="email" class="form-control"  name="mail" value="{{ isset($editUser) ? $editUser->email : '' }}">
+                    <div class="form-group col-md-4">
+                        <label>Nom d'utilisateur</label>
+                        <input type="text" class="form-control" required name="username" autocomplete="off" value="{{ isset($editUser) ? $editUser->username : '' }}">
                     </div>
-                    <div class="form-group col-md-3">
-                        <label>Telephone</label>
-                        <input type="text" class="form-control"  name="telephone" value="{{ isset($editUser) ? $editUser->telephone : '' }}" required>
-                    </div>
-                    <div class="form-group col-md-3">
+                    <div class="form-group col-md-4">
                         <label>Mot de passe</label>
-                        <input type="password" class="form-control" @if(!isset($editUser)) required @endif name="password" value="">
+                        <input type="password" class="form-control" @if(!isset($editUser)) required @endif name="password" value="" autocomplete="new-password">
+                        @if(isset($editUser))
+                            <small class="form-text text-muted">Laissez vide pour conserver le mot de passe actuel.</small>
+                        @endif
                     </div>
-                    <div class="form-group col-md-3">
-                        <label>Type utilisateur</label>
+                    <div class="form-group col-md-4">
+                        <label>Type d'utilisateur</label>
                         <select class="form-control" required name="groupe">
                             @if (auth()->user()->groupe == 'GE')
                                 <option value="SC" {{ isset($editUser) && $editUser->groupe == 'SC' ? 'selected' : '' }}>Commercial</option>
@@ -83,12 +96,10 @@
                         </select>
                     </div>
                 </div>
+
+                <div class="dx-section-title">Affectation</div>
                 <div class="form-row">
-                    <div class="form-group col-md-3">
-                        <label>Dépenses</label>
-                        <input type="text" class="form-control" name="depenses" value="{{ isset($editUser) ? $editUser->depense : 0 }}">
-                    </div>
-                    <div class="form-group col-md-3">
+                    <div class="form-group col-md-8">
                         <label>Entrepôts</label>
                         <select
                             class="form-control select2"
@@ -112,85 +123,75 @@
                             @endforeach
                         </select>
                     </div>
-
+                    <div class="form-group col-md-4">
+                        <label>Dépenses</label>
+                        <input type="text" class="form-control" name="depenses" value="{{ isset($editUser) ? $editUser->depense : 0 }}">
+                    </div>
                 </div>
 
                 <div align="right">
-                    <a href="{{ route('users.index') }}" class="btn btn-outline-danger">Annuler</a>
-                    <button type="submit" class="btn btn-outline-primary">
+                    <a href="{{ route('users.index') }}" class="btn btn-outline-secondary">Annuler</a>
+                    <button type="submit" class="btn btn-primary">
                         <i class="fas fa-save"></i> {{ isset($editUser) ? 'Mettre à jour' : 'Enregistrer' }}
                     </button>
                 </div>
             </form>
         </div>
-
     </div>
 
-
-
-    <div class="card shadow mb-4">
-        <div class="card-header bg-primary py-3">
-            <span class="m-0 font-weight-bold text-white ">Liste des utilisateurs</span>
+    <div class="card mb-4">
+        <div class="card-header bg-primary">
+            <span class="m-0 font-weight-bold text-white">Liste des utilisateurs</span>
         </div>
         <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-striped" id="dataTable">
+                <table class="table" id="dataTable">
                     <thead class="bg-primary">
-                    <tr class="text-white" >
-                        <th>Photo</th>
-                        <th>Utilisateurs</th>
-                        <th>Login</th>
+                    <tr class="text-white">
+                        <th>Utilisateur</th>
                         <th>Email</th>
-                        <th>Telephone</th>
-                        <th>Groupe</th>
-                        <th>Entrepot</th>
-                        <th>Depense</th>
-                        <th>Actions</th>
+                        <th>Téléphone</th>
+                        <th>Rôle</th>
+                        <th>Entrepôts</th>
+                        <th class="text-right">Dépense</th>
+                        <th class="text-right">Actions</th>
                     </tr>
                     </thead>
                     <tbody>
                     @foreach($users as $user)
+                        @php
+                            $uParts = preg_split('/\s+/', trim((string) $user->personnel));
+                            $uInit = mb_strtoupper(mb_substr($uParts[0] ?? '', 0, 1) . mb_substr($uParts[1] ?? '', 0, 1));
+                        @endphp
                         <tr>
                             <td>
-                                @if ($user->photo)
-                                    <img src="{{ asset('public/photos/' . $user->photo) }}" alt="Photo de {{ $user->personnel }}" width="50" height="50" class="rounded-circle">
-                                @else
-                                    <span>Aucune photo</span>
-                                @endif
+                                <div class="dx-person">
+                                    @if ($user->photo)
+                                        <img src="{{ asset('public/photos/' . $user->photo) }}" alt="Photo de {{ $user->personnel }}" class="dx-person-img">
+                                    @else
+                                        <span class="dx-avatar">{{ $uInit ?: '?' }}</span>
+                                    @endif
+                                    <div>
+                                        <div class="dx-person-name">{{ ucwords(mb_strtolower($user->personnel)) }}</div>
+                                        <div class="dx-person-sub">{{ $user->username }}</div>
+                                    </div>
+                                </div>
                             </td>
-                            <td class="text-uppercase">{{ $user->personnel }}</td>
-                            <td >{{ $user->username }}</td>
                             <td>{{ $user->email }}</td>
                             <td>{{ $user->telephone }}</td>
-                            <td class="text-uppercase">
-                                @switch($user->groupe)
-                                    @case('SC') Commercial @break
-                                    @case('SP') Superviseur @break
-                                    @case('SA') Super Admin @break
-                                    @case('FO') Fournisseur @break
-                                    @case('CL') Client @break
-                                    @case('GE') Gerant @break
-                                    @case('DM') Client DMG @break
-                                @endswitch
-                            </td>
+                            <td><span class="dx-chip dx-chip-brand">{{ $dxGroupes[$user->groupe] ?? $user->groupe }}</span></td>
                             <td>
-                                @if($user->entrepots->isEmpty())
-
-                                @else
-                                    <ul>
-                                        @foreach($user->entrepots as $entrepot)
-                                            <li>{{ $entrepot->nom }}</li>
-                                        @endforeach
-                                    </ul>
-                                @endif
+                                @foreach($user->entrepots as $entrepot)
+                                    <span class="dx-chip">{{ $entrepot->nom }}</span>
+                                @endforeach
                             </td>
-                            <td>{{ $user->depense }}</td>
-                            <td>
-                                <a href="{{ route('users.edit', $user->id) }}" class="btn btn-sm btn-outline-info">Modifier</a>
+                            <td class="text-right">{{ $user->depense }}</td>
+                            <td class="text-right text-nowrap">
+                                <a href="{{ route('users.edit', $user->id) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-pen"></i> Modifier</a>
                                 <form action="{{ route('users.destroy', $user->id) }}" method="post" class="d-inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash-alt"></i> Supprimer</button>
                                 </form>
                             </td>
                         </tr>
@@ -199,9 +200,7 @@
                 </table>
             </div>
         </div>
-
     </div>
-
 
 @endsection
 @section('js')

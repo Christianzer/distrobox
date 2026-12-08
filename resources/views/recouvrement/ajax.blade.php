@@ -119,7 +119,7 @@
 
                 <div class="modal-footer">
                     <button type="submit" class="btn btn-success">Valider</button>
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Annuler</button>
                 </div>
             </div>
         </div>

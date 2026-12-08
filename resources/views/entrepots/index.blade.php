@@ -55,7 +55,7 @@
 
 
                 <div align="right">
-                    <a href="{{ route('entrepots.index') }}" class="btn btn-outline-danger">Annuler</a>
+                    <a href="{{ route('entrepots.index') }}" class="btn btn-outline-secondary">Annuler</a>
                     <button type="submit" class="btn btn-outline-primary">
                         <i class="fas fa-save"></i> {{ isset($editClient) ? 'Mettre à jour' : 'Enregistrer' }}
                     </button>

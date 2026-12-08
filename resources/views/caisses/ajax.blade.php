@@ -52,7 +52,7 @@
                             class="form-control"
                             id="montant"
                             name="montant"
-                            value=" {{ isset($editEncaissement) ? $editEncaissement->montant : '' }}"
+                            value="{{ isset($editEncaissement) ? $editEncaissement->montant : '' }}"
                             required
                         >
                     </div>
@@ -70,7 +70,7 @@
                 </div>
             </div>
             <div align="right">
-                <a href="{{ route('caisses.index') }}" class="btn btn-danger">Annuler</a>
+                <a href="{{ route('caisses.index') }}" class="btn btn-outline-secondary">Annuler</a>
                 <button type="submit" class="btn btn-primary">{{ isset($editEncaissement) ? 'Mettre à jour' : 'Enregistrer' }}</button>
             </div>
         </form>
