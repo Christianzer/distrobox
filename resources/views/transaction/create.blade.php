@@ -1,13 +1,17 @@
 @extends('layout')
 @section('content')
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item text-primary font-weight-bold text-uppercase active" aria-current="page">Gestion des Transactions du client {{$client->identifiant}}</li>
-        </ol>
-    </nav>
-
-    <div class="mb-4 text-right">
-        <button class="btn btn-outline-danger mt-1 text-uppercase font-weight-bold" data-toggle="modal" data-target="#manageTransactionModal">Ajouter une transaction pour {{$client->identifiant}}</button>
+    <div class="dx-page-head">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item active" aria-current="page">Transactions du client {{$client->identifiant}}</li>
+                </ol>
+            </nav>
+            <div class="dx-page-sub">Historique et saisie des opérations de ce client.</div>
+        </div>
+        <button class="btn btn-primary" data-toggle="modal" data-target="#manageTransactionModal">
+            <i class="fas fa-plus"></i> Nouvelle transaction
+        </button>
     </div>
 
     @if (session()->has('message'))
@@ -33,7 +37,7 @@
     <div class="card shadow mb-4">
         <div class="card-header bg-primary py-3 d-flex justify-content-between align-items-center">
             <span class="m-0 font-weight-bold text-white text-uppercase">Liste des Transactions de {{$client->identifiant}}</span>
-            <button class="btn btn-light " onclick="location.reload()">
+            <button class="btn btn-sm btn-outline-secondary" onclick="location.reload()">
                 <i class="fas fa-sync-alt"></i> Actualiser
             </button>
         </div>
@@ -120,7 +124,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Annuler</button>
                     <button type="button" class="btn btn-danger" id="confirmCloture">
                         <i class="fas fa-trash"></i> Confirmer la suppression
                     </button>
@@ -211,7 +215,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-danger" type="button" data-dismiss="modal">Annuler</button>
+                        <button class="btn btn-outline-secondary" type="button" data-dismiss="modal">Annuler</button>
                         <button type="submit" class="btn btn-primary">Enregistrer</button>
                     </div>
                 </div>

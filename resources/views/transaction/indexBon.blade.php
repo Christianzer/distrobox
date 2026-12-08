@@ -271,7 +271,7 @@
                         Êtes-vous sûr de vouloir supprimer cet élément ?
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Annuler</button>
                         <button type="submit" class="btn btn-danger">Supprimer</button>
                     </div>
                 </div>
@@ -356,7 +356,7 @@
 
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-danger" type="button" data-dismiss="modal">Annuler</button>
+                        <button class="btn btn-outline-secondary" type="button" data-dismiss="modal">Annuler</button>
                         <button type="submit" class="btn btn-primary">Enregistrer</button>
                     </div>
                 </div>
@@ -441,7 +441,7 @@
 
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-danger" type="button" data-dismiss="modal">Annuler</button>
+                        <button class="btn btn-outline-secondary" type="button" data-dismiss="modal">Annuler</button>
                         <button type="submit" class="btn btn-primary">Enregistrer</button>
                     </div>
                 </div>

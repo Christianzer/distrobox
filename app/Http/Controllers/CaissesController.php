@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -91,6 +92,39 @@ class CaissesController extends Controller
             ->with('entrepotID', $request->input('entrepotID'));
 
     }
+    /**
+     * Reçu PDF d'une opération de caisse (versement, entrée ou sortie).
+     */
+    public function recu($id){
+        $paiement = DB::table('paiement')
+            ->leftJoin('users', 'users.id', '=', 'paiement.id_agent')
+            ->leftJoin('entrepot', 'entrepot.id_entrepot', '=', 'paiement.entrepot_id')
+            ->where('paiement.id_paiement', $id)
+            ->select('paiement.*', 'users.personnel', 'users.groupe', 'users.telephone', 'entrepot.nom as entrepot')
+            ->first();
+
+        if (!$paiement) {
+            abort(404, 'Opération de caisse introuvable.');
+        }
+
+        // Un utilisateur non Super Admin ne voit que les reçus de ses entrepôts
+        if (auth()->user()->groupe != 'SA') {
+            $ids = json_decode(auth()->user()->entrepot_id ?? '[]', true);
+            if (!is_array($ids) || !in_array((string) $paiement->entrepot_id, array_map('strval', $ids), true)) {
+                abort(403);
+            }
+        }
+
+        $numero = 'CA' . str_pad($paiement->id_paiement, 7, '0', STR_PAD_LEFT);
+        $logo = 'data:image/png;base64,' . base64_encode(file_get_contents(public_path('front/logoEmaster.png')));
+
+        $pdf = Pdf::loadView('impression.recu_caisse', compact('paiement', 'numero', 'logo'))
+            ->setPaper('a5', 'landscape')
+            ->setOption('isFontSubsettingEnabled', true); // n'embarque que les caractères utilisés (reçu léger)
+
+        return $pdf->stream('recu_' . $numero . '.pdf');
+    }
+
     public function supprimer(Request $request){
         DB::table('paiement')
             ->where('id_paiement', $request->input('code_transaction'))

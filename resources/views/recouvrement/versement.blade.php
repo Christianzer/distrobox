@@ -153,7 +153,7 @@ $typesTransactionsTableau = [
 
                 <div align="right">
                     <a href="{{route('recouvrements.imprimer',$code)}}" target="_blank" class="btn btn-outline-primary mr-1">Imprimer</a>
-                    <a href="{{route('recouvrements.versement')}}" class="btn btn-outline-danger mr-1">Annuler</a>
+                    <a href="{{route('recouvrements.versement')}}" class="btn btn-outline-secondary mr-1">Annuler</a>
                     @if(auth()->user()->groupe == 'SA' || auth()->user()->groupe == 'A' || auth()->user()->groupe == 'SC')
                         @if($bordereauxInfo->statut == 0)
                             <form action="{{route('validation',$code)}}" method="post" class="d-inline">
@@ -239,7 +239,7 @@ $typesTransactionsTableau = [
                         Êtes-vous sûr de vouloir supprimer cet élément ?
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Annuler</button>
                         <button type="submit" class="btn btn-danger">Supprimer</button>
                     </div>
                 </div>

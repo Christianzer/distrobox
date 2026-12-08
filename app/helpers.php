@@ -145,59 +145,78 @@ if (!function_exists('genererBordereau')) {
 
 
 if(!function_exists('convertirMontantEnLettres')) {
+    /**
+     * Montant en toutes lettres, en français : 250000 → « deux cent cinquante mille francs CFA ».
+     */
     function convertirMontantEnLettres($nombre)
     {
-        $unites = ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf'];
-        $dizaines = ['', 'dix', 'vingt', 'trente', 'quarante', 'cinquante', 'soixante', 'soixante-dix', 'quatre-vingt', 'quatre-vingt-dix'];
-
-        if ($nombre == 0) {
-            return "zéro franc CFA";
+        $nombre = (int) round(abs((float) $nombre));
+        if ($nombre <= 1) {
+            return ($nombre === 0 ? 'zéro' : 'un') . ' franc CFA';
         }
 
-        $lettres = '';
-
-        // Gestion des milliers
+        $lettres = [];
+        foreach ([1000000000 => 'milliard', 1000000 => 'million'] as $valeur => $nom) {
+            if ($nombre >= $valeur) {
+                $n = intdiv($nombre, $valeur);
+                $lettres[] = nombreEnLettresMoinsDeMille($n, false) . ' ' . $nom . ($n > 1 ? 's' : '');
+                $nombre %= $valeur;
+            }
+        }
         if ($nombre >= 1000) {
-            $milliers = floor($nombre / 1000);
-            $lettres .= $milliers == 1 ? "mille " : convertirMontantEnLettres($milliers) . " mille ";
+            $n = intdiv($nombre, 1000);
+            // « mille » est invariable et ne prend pas « un » devant ; « cent » reste invariable devant « mille »
+            $lettres[] = $n === 1 ? 'mille' : nombreEnLettresMoinsDeMille($n, false) . ' mille';
             $nombre %= 1000;
         }
-
-        // Gestion des centaines
-        if ($nombre >= 100) {
-            $centaines = floor($nombre / 100);
-            $lettres .= $centaines == 1 ? "cent " : $unites[$centaines] . " cent ";
-            $nombre %= 100;
+        if ($nombre > 0) {
+            $lettres[] = nombreEnLettresMoinsDeMille($nombre, true);
         }
 
-        // Gestion des dizaines et unités
-        if ($nombre > 0) {
-            if ($nombre <= 16) {
-                $lettres .= [
-                    '', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf',
-                    'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize'
-                ][$nombre];
-            } elseif ($nombre < 20) {
-                $lettres .= "dix-" . $unites[$nombre - 10];
-            } else {
-                $dizaine = floor($nombre / 10);
-                $unite = $nombre % 10;
+        $total = implode(' ', $lettres);
+        // « un million de francs », mais « mille francs »
+        $de = preg_match('/(millions?|milliards?)$/', $total) ? ' de' : '';
+        return $total . $de . ' francs CFA';
+    }
+}
 
-                if ($dizaine == 7 || $dizaine == 9) {
-                    $lettres .= $dizaines[$dizaine - 1] . "-dix";
-                    if ($unite > 0) {
-                        $lettres .= "-" . $unites[$unite];
-                    }
+if (!function_exists('nombreEnLettresMoinsDeMille')) {
+    /** Nombre de 1 à 999 en lettres. $final : le nombre termine le montant (accord de « cents » et « vingts »). */
+    function nombreEnLettresMoinsDeMille(int $n, bool $final): string
+    {
+        $base = ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze',
+                 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf'];
+        $dizaines = [2 => 'vingt', 3 => 'trente', 4 => 'quarante', 5 => 'cinquante', 6 => 'soixante'];
+
+        $mots = [];
+        $c = intdiv($n, 100);
+        $reste = $n % 100;
+        if ($c > 0) {
+            $cent = $c === 1 ? 'cent' : $base[$c] . ' cent';
+            if ($c > 1 && $reste === 0 && $final) {
+                $cent .= 's';
+            }
+            $mots[] = $cent;
+        }
+
+        if ($reste > 0) {
+            if ($reste < 20) {
+                $mots[] = $base[$reste];
+            } else {
+                $d = intdiv($reste, 10);
+                $u = $reste % 10;
+                if ($d === 7 || $d === 9) {
+                    $prefixe = $d === 7 ? 'soixante' : 'quatre-vingt';
+                    $mots[] = $prefixe . ($d === 7 && $u === 1 ? ' et ' : '-') . $base[10 + $u];
+                } elseif ($d === 8) {
+                    $mots[] = $u === 0 ? 'quatre-vingt' . ($final ? 's' : '') : 'quatre-vingt-' . $base[$u];
                 } else {
-                    $lettres .= $dizaines[$dizaine];
-                    if ($unite > 0) {
-                        $lettres .= ($dizaine == 8 ? "-" : "-") . $unites[$unite];
-                    }
+                    $mots[] = $dizaines[$d] . ($u === 1 ? ' et un' : ($u > 0 ? '-' . $base[$u] : ''));
                 }
             }
         }
 
-        return trim($lettres) . " franc" . ($nombre > 1 ? "s CFA" : " CFA");
+        return implode(' ', $mots);
     }
 }
 

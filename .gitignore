@@ -13,3 +13,12 @@ npm-debug.log
 yarn-error.log
 /.idea
 /.vscode
+.env.native
+
+# Client de bureau (Electron)
+/desktop-client/node_modules
+/desktop-client/release
+# Sauvegardes de base locales
+/database/*.bak-*
+# Sortie de build NativePHP
+/dist

@@ -1,17 +1,18 @@
 @extends('layout')
 @section('content')
 
+    <div class="dx-page-head">
+        <div>
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
             <li class="breadcrumb-item text-primary font-weight-bold text-uppercase active" aria-current="page">Entrée / Sortie de caisse</li>
         </ol>
     </nav>
+        </div>
 
-
-    <div class="d-flex justify-content-end align-items-baseline mb-1">
-        <h6 class="text-gray-800 mr-2 text-uppercase">Entrepots</h6>
-        <div class="mr-2">
-            <select class="custom-select text-uppercase" name="entrepot" id="choisirEntrepotUpdate">
+        <div class="dx-filter">
+            <label for="choisirEntrepotUpdate"><i class="fas fa-warehouse mr-1"></i> Entrepôt</label>
+            <select class="custom-select" name="entrepot" id="choisirEntrepotUpdate">
                 @foreach($entrepots as $entrepot)
                     <option
                         @if(session('entrepotID') == $entrepot->id_entrepot) selected @endif
@@ -44,14 +45,10 @@
 
 
     <div>
-        <div id="spinner" class="d-none text-center">
-            <div class="spinner-border text-primary text-center" style="width: 4rem; height: 4rem;"
-                 role="status">
-            </div>
+        <div id="spinner" class="d-none dx-loading-block pb-0">
+            <div class="spinner-border text-primary" style="width: 2.5rem; height: 2.5rem;" role="status"><span class="sr-only">Chargement…</span></div>
         </div>
-        <h2 id="spinner-text"
-            class="d-none text-uppercase font-weight-light text-center text-primary mt-2">veuillez
-            patienter s'il vous plaît</h2>
+        <h2 id="spinner-text" class="d-none text-center mt-3">Chargement des données…</h2>
     </div>
 
     <div id="mouvementChargerUpdate">

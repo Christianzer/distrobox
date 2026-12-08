@@ -22,21 +22,30 @@
             </button>
         </div>
     @endif
-    <div class="card shadow mb-4">
-        <div class="card-header bg-primary py-3">
-            <span class="m-0 font-weight-bold text-white ">Nouveau mot de passe</span>
+    <div class="card mb-4" style="max-width: 520px">
+        <div class="card-header bg-primary">
+            <span class="m-0 font-weight-bold text-white">Nouveau mot de passe</span>
         </div>
         <div class="card-body">
             <form action="{{route('admin_modifier')}}" class="forms-sample" method="POST">
                 @csrf
                 <input type="hidden" name="id_users" value="{{ucfirst(Auth()->user()->id)}}">
-                <div class="form-group col-md-4">
-                    <label>Mot de passe</label>
-                    <input type="password" class="form-control" required autocomplete="off" name="password">
+                <div class="form-group">
+                    <label for="newPassword">Mot de passe</label>
+                    <div class="input-group">
+                        <input type="password" class="form-control" required autocomplete="new-password" name="password" id="newPassword" placeholder="Saisissez le nouveau mot de passe">
+                        <div class="input-group-append">
+                            <button type="button" class="btn btn-outline-secondary" aria-label="Afficher le mot de passe"
+                                    onclick="var i=document.getElementById('newPassword');i.type=i.type==='password'?'text':'password';this.firstElementChild.className=i.type==='password'?'fas fa-eye':'fas fa-eye-slash';">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <small class="form-text text-muted">Vous serez identifié avec ce mot de passe à la prochaine connexion.</small>
                 </div>
                 <div align="right">
-                    <a href="{{route('dashboard')}}" class="btn btn-info" type="reset">Retour</a>
-                    <button  class="btn btn-primary" type="submit">Modifier</button>
+                    <a href="{{route('dashboard')}}" class="btn btn-outline-secondary">Retour</a>
+                    <button class="btn btn-primary" type="submit"><i class="fas fa-check"></i> Modifier</button>
                 </div>
 
             </form>

@@ -71,7 +71,7 @@
                     </div>
                     <div class="modal-footer">
                         <input type="hidden" name="code" id="code">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Annuler</button>
                         <button type="submit" id="confirmDelete" class="btn btn-danger">Vider</button>
                     </div>
                 </form>

@@ -127,7 +127,7 @@
                     @if (auth()->user()->groupe != 'GE')
                         <div class="col-4 mb-1">
                             <div class="p-1 border rounded text-center">
-                                <strong class="small font-weight-bold">TOTAL <br>MARE BRUTE</strong><br>
+                                <strong class="small font-weight-bold">TOTAL <br>MARGE BRUTE</strong><br>
                                 <span class="small font-weight-bold text-danger">{{formatNumber($data['marge_brute'])}} CFA</span>
                             </div>
                         </div>
