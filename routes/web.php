@@ -104,6 +104,7 @@ Route::group(['middleware' => ['auth', 'activation']], function () {
     Route::post("page/caisses/consulter",[CaissesController::class,'consulter'])->name('caisses.consulter');
     Route::post("page/caisses/enregistrer",[CaissesController::class,'enregistrer'])->name('caisses.enregistrer');
     Route::post("page/caisses/supprimer",[CaissesController::class,'supprimer'])->name('caisses.supprimer');
+    Route::get("page/caisses/recu/{id}",[CaissesController::class,'recu'])->name('caisses.recu');
 
 
     Route::get("page/bd/index",[ClientController::class,'bd'])->name('bd.index');

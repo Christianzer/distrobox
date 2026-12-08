@@ -135,7 +135,7 @@
                             @endif
                         </td>
                         <td>
-                            <a href="" target='_bank' class="btn btn-info btn-sm">Re&ccedil;u</a>
+                            <a href="{{ route('caisses.recu', $transaction->id_paiement) }}" target="_blank" rel="noopener" class="btn btn-info btn-sm">Re&ccedil;u</a>
                             @if (auth()->user()->groupe != 'GE')
                                 <a class="btn btn-danger btn-sm"
                                    data-code="{{ $transaction->id_paiement }}"
