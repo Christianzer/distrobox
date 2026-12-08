@@ -19,7 +19,9 @@ jobs:
         include:
           - os: windows-latest
             script: dist:win
-          - os: macos-latest
+          # Machine Intel : les runners Apple Silicon sont souvent saturés.
+          # electron-builder produit quand même les DMG x64 et arm64.
+          - os: macos-15-intel
             script: dist:mac
           - os: ubuntu-latest
             script: dist:linux
@@ -55,7 +57,8 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/client-v')
+    # Publie ce qui a été compilé, même si un système a échoué
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/client-v') }}
     needs: build
     runs-on: ubuntu-latest
     steps:
