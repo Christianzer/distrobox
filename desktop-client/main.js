@@ -7,7 +7,7 @@ const { app, BrowserWindow, Menu, shell, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
-const SERVER_URL = 'https://distribox.82-165-169-151.sslip.io';
+const SERVER_URL = 'https://distrobox.app';
 const SERVER_ORIGIN = new URL(SERVER_URL).origin;
 const ICON = path.join(__dirname, 'build', 'icon.png');
 

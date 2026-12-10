@@ -1,10 +1,10 @@
 {
   "name": "distribox-client",
   "productName": "Distribox",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Distribox - application de gestion commerciale (client de bureau)",
   "author": "Aka Christian",
-  "homepage": "https://distribox.82-165-169-151.sslip.io",
+  "homepage": "https://distrobox.app",
   "license": "UNLICENSED",
   "private": true,
   "main": "main.js",
